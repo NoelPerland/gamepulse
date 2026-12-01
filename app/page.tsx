@@ -65,7 +65,7 @@ function Chart({ series }: { series: Day[] }) {
     <section className="graph" data-measure={metric}>
       <div className="sectiontop">
         <div>
-          <small>01 / VOLUME</small>
+          <small>VOLUME</small>
           <h2>Activity over time</h2>
         </div>
         <select
@@ -454,7 +454,7 @@ export default function Dashboard() {
               <Chart series={stats.series} />
               <section className="bottom">
                 <div>
-                  <small>02 / CONVERSION</small>
+                  <small>CONVERSION</small>
                   <h2>Session funnel</h2>
                   {Object.entries(stats.funnel).map(([k, v], i) => (
                     <div className="funnel" key={k}>
@@ -486,7 +486,7 @@ export default function Dashboard() {
                   </p>
                 </div>
                 <div>
-                  <small>03 / FRICTION</small>
+                  <small>FRICTION</small>
                   <h2>Level performance</h2>
                   <table>
                     <thead>
