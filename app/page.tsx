@@ -341,13 +341,12 @@ export default function Dashboard() {
           <strong>Flight Recorder</strong>
           <p className="label second">CONSOLE</p>
           <nav>
-            {(hostedDemo ? ["Overview", "Explorer"] : ["Overview", "Explorer", "Remote config"]).map((name, i) => (
+            {(hostedDemo ? ["Overview", "Explorer"] : ["Overview", "Explorer", "Remote config"]).map((name) => (
               <button
                 key={name}
                 aria-current={name === tab ? "page" : undefined}
                 onClick={() => selectTab(name)}
               >
-                <span>0{i + 1}</span>
                 {name}
               </button>
             ))}
