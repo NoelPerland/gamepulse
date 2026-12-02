@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const games = [
   { title: "Sunset Shell Run", slug: "sunset-shell-run", genre: "Platform adventure" },
   { title: "Hearthline 3D", slug: "hearthline-3d", genre: "Frontier strategy" },
@@ -7,13 +9,17 @@ const games = [
 export default function ProductIntro() {
   return (
     <section className="product-intro" aria-labelledby="product-title">
-      <div className="intro-head">
+      <nav className="intro-head" aria-label="GamePulse">
         <a className="intro-brand" href="/">GamePulse</a>
-        <a className="intro-action" href="#workspace">Open the console <span aria-hidden="true">↓</span></a>
-      </div>
-      <h1 id="product-title">Where did the run end?</h1>
-      <p className="intro-description">Follow player sessions and find where a level gets hard.</p>
-      <div className="game-reel" aria-label="Playable games by Noel Perland">
+        <div className="intro-links">
+          <Link href="/catalog">Game catalog</Link>
+          <a className="intro-action" href="#workspace">Open telemetry</a>
+        </div>
+      </nav>
+      <h1 id="product-title">Understand how players play.</h1>
+      <p className="intro-description">Track sessions, level clears, and where players get stuck.</p>
+      <h2 className="intro-games-title">Games by Noel Perland</h2>
+      <div className="game-reel">
         {games.map(({ title, genre, slug }) => (
           <a className="game-preview" key={slug} href={`https://noelperland.github.io/${slug}/`}>
             <img src={`/games/${slug}.webp`} width="960" height="600" alt="" />
@@ -26,7 +32,7 @@ export default function ProductIntro() {
         ))}
       </div>
       <p className="intro-note">
-        Play these games by Noel Perland. The GamePulse console uses separate, synthetic flight sessions.
+The telemetry console shows synthetic flight sessions.
         {process.env.NEXT_PUBLIC_VERCEL_ENV ? " The hosted console is read-only." : " Live ingestion and configuration need developer keys."}
       </p>
     </section>

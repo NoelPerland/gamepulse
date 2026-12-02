@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
+import ProductIntro from "./product-intro";
 type Day = { day: string; events: number; players: number; deaths: number };
 type Summary = {
   metrics: {
@@ -257,16 +258,18 @@ export default function Dashboard() {
       active = false;
     };
   }, [days, kind, q, page, tab, rev, request]);
-  const configLoad = useCallback(
-    () =>
-      request("/api/config")
-        .then((d) => {
-          C(d);
-          N("");
-        })
-        .catch((e) => E(e.message)),
-    [request],
-  );
+  const configLoad = useCallback(async () => {
+    try {
+      // Config reads are public. Entering a write key must not reload the form over an edit.
+      const response = await fetch("/api/config");
+      const data = await response.json();
+      if (!response.ok) throw Error(data.error || "Could not load configuration");
+      C(data);
+      N("");
+    } catch (error) {
+      E((error as Error).message);
+    }
+  }, []);
   useEffect(() => {
     if (tab === "Remote config") void configLoad();
   }, [tab, configLoad]);
@@ -316,7 +319,9 @@ export default function Dashboard() {
     N("");
   };
   return (
-    <main>
+    <>
+    <ProductIntro />
+    <main id="workspace">
       <header>
         <a className="brand" href="/">
           <svg className="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
@@ -670,5 +675,6 @@ export default function Dashboard() {
         </article>
       </div>
     </main>
+    </>
   );
 }
