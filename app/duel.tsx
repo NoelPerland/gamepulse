@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import games from "./duels.json";
-import ThemeToggle from "./theme-toggle";
+import { ArcadeHeader, ArcadeFooter } from "./arcade-shell";
+import { quizzes, type Mode } from "./quizzes";
 import "./duel.css";
 
 const total = 5;
@@ -23,25 +24,46 @@ function draw(seed: number) {
   });
 }
 
-export default function Duel({day}: {day:string}) {
+function drawQuiz(seed: number, mode: Mode) {
+  if (mode === "duel") return draw(seed).map(pair => ({
+    games: pair, labels: pair.map(g => g.title), answer: Number(pair[1].date < pair[0].date)
+  }));
+  const pool = [...games];
+  const next = (size: number) => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return Math.floor(seed / 4294967296 * size);
+  };
+  return Array.from({length: total}, () => {
+    const target = pool.splice(next(pool.length), 1)[0];
+    const label = (game: typeof target) => mode === "frame" ? game.title : game.studio;
+    const alternatives = [...new Set(games.map(label))].filter(name => name !== label(target));
+    const labels = Array.from({length: 2}, () => alternatives.splice(next(alternatives.length), 1)[0]);
+    const answer = next(3);
+    labels.splice(answer, 0, label(target));
+    return {games: [target], labels, answer};
+  });
+}
+
+export default function Duel({day, mode = "duel"}: {day:string; mode?: Mode}) {
+  const quiz = quizzes[mode];
   const [practice, setPractice] = useState<number | null>(null);
   const [choices, setChoices] = useState<number[]>([]);
   const [round, setRound] = useState(0);
   const [ready, setReady] = useState(false);
   const [share, setShare] = useState("");
-  const key = "gamepulse-duel-v1-" + day;
+  const key = "gamepulse-" + mode + "-v1-" + day;
   useEffect(() => {
     let saved: number[] = [];
     try {
       const value = JSON.parse(localStorage.getItem(key) || "[]");
-      if (Array.isArray(value) && value.length <= total && value.every(n => n === 0 || n === 1)) saved = value;
+      if (Array.isArray(value) && value.length <= total && value.every(n => Number.isInteger(n) && n >= 0 && n < (mode === "duel" ? 2 : 3))) saved = value;
     } catch {}
     setChoices(saved);
     setRound(saved.length);
     setReady(true);
-  }, [key]);
-  const pairs = draw(practice ?? Date.parse(day) / 86400000);
-  const correct = (i: number) => Number(pairs[i][1].date < pairs[i][0].date);
+  }, [key, mode]);
+  const pairs = drawQuiz(practice ?? Date.parse(day) / 86400000 + (mode === "frame" ? 179 : mode === "studio" ? 991 : 0), mode);
+  const correct = (i: number) => pairs[i].answer;
   const score = choices.filter((choice, i) => choice === correct(i)).length;
   const done = round === total;
   const answered = choices[round] !== undefined;
@@ -52,25 +74,34 @@ export default function Duel({day}: {day:string}) {
     if (practice === null) try {localStorage.setItem(key, JSON.stringify(updated));} catch {}
   }
   async function shareScore() {
-    const text = "GamePulse · " + (practice === null ? day : "Practice") + "\n" + choices.map((c,i) => c === correct(i) ? "🟧" : "⬛").join("") + " " + score + "/" + total + "\nhttps://gamepulse-noel.vercel.app";
+    const text = "GamePulse · " + quiz.title + " · " + (practice === null ? day : "Practice") + "\n" + choices.map((c,i) => c === correct(i) ? "🟩" : "🟥").join("") + " " + score + "/" + total + "\nhttps://gamepulse-noel.vercel.app" + quiz.path;
     try { await navigator.clipboard.writeText(text); setShare("Score copied"); } catch {setShare(text);}
   }
-  return <div className="duel-shell"><header className="duel-nav"><a className="duel-logo" href="/">Game<span>Pulse</span></a><ThemeToggle /></header>
+  return <div className="duel-shell"><ArcadeHeader mode={mode} />
     <main className="duel-main">
       <div className="duel-meta"><strong>{practice === null ? "Daily duel" : "Practice duel"}</strong><span>{dateFormat.format(new Date(day))}</span></div>
-      <h1>{done ? "Final score." : "Which came first?"}</h1>
-      <p className="duel-intro">{done ? "Here’s how your picks played out." : "Pick the game with the earlier Steam store release date."}</p>
+      <h1>{done ? "Final score." : quiz.title}</h1>
+      <p className="duel-intro">{done ? "Here’s how your picks played out." : quiz.intro}</p>
       {done ? <section className="result-panel">
         <h2>{score} <small>/ {total}</small></h2>
-        <ul>{pairs.map((pair,i) => <li key={i}><strong>{choices[i] === correct(i) ? "✓" : "×"} {pair[correct(i)].title}</strong><span>{dateFormat.format(new Date(pair[correct(i)].date))}</span></li>)}</ul>
+        <ul>{pairs.map((pair,i) => <li key={i}><strong>{choices[i] === correct(i) ? "✓" : "×"} {pair.labels[correct(i)]}</strong><span>{mode === "duel" ? dateFormat.format(new Date(pair.games[correct(i)].date)) : pair.games[0].title}</span></li>)}</ul>
         <button onClick={shareScore}>Share score</button> <button onClick={() => {setPractice(Math.floor(Math.random()*4294967296));setChoices([]);setRound(0);setShare("");}}>Play a practice duel</button>
         <p role="status">{share}</p></section> : <>
         <div className="round-bar"><span>Round {round+1} of {total}</span><div aria-hidden="true">{pairs.map((_,i) => <i key={i} className={i === round ? "current" : i < round ? "played" : ""}/>)}</div></div>
-        <div className="matchup">{pairs[round].map((game,side) => <button key={game.id} disabled={!ready || answered} onClick={() => choose(side)} className={"duel-card " + (answered && side === correct(round) ? "winner" : "")}>
-          <img src={"/duels/"+game.id+".webp"} alt="" /><span className="card-caption"><strong>{game.title}</strong><span>{answered ? dateFormat.format(new Date(game.date)) : "Pick this game"} {answered ? "" : "↗"}</span></span>
-        </button>)}<b className="versus" aria-hidden="true">VS</b></div>
-        <div className="reveal" aria-live="polite">{answered && <><strong>{choices[round] === correct(round) ? "You got it." : "Close one."} {pairs[round][correct(round)].title} came first.</strong><button onClick={() => setRound(round+1)}>{round === total-1 ? "See score" : "Next duel"} →</button></>}</div>
+        {mode !== "duel" && <div className="clue-image"><img src={"/duels/"+pairs[round].games[0].id+".webp"} alt={mode === "frame" ? "Mystery game screenshot" : ""} />{mode === "studio" && <strong>{pairs[round].games[0].title}</strong>}</div>}
+        <div className={mode === "duel" ? "matchup" : "quiz-options"}>{pairs[round].labels.map((label,side) => {
+          const right = side === correct(round);
+          const picked = side === choices[round];
+          const state = answered ? right ? "winner" : picked ? "miss" : "" : "";
+          return <button key={label} disabled={!ready || answered} onClick={() => choose(side)} className={(mode === "duel" ? "duel-card " : "option-card ") + state}>
+            {mode === "duel" && <img src={"/duels/"+pairs[round].games[side].id+".webp"} alt="" />}
+            <span className="card-caption"><strong>{label}</strong>
+              {mode === "duel" && <span>{answered ? dateFormat.format(new Date(pairs[round].games[side].date)) : "Pick this game ↗"}</span>}
+              {state && <b className="verdict">{right ? picked ? "✓ Correct pick" : "✓ Correct answer" : "✕ Your pick"}</b>}
+            </span>
+          </button>;
+        })}{mode === "duel" && <b className="versus" aria-hidden="true">VS</b>}</div>
+        <div className="reveal" aria-live="polite">{answered && <><strong>{choices[round] === correct(round) ? "Correct!" : "Incorrect."} {pairs[round].labels[correct(round)]}{mode === "duel" ? " came first." : mode === "studio" ? " developed this game." : " is the pictured game."}</strong><button onClick={() => setRound(round+1)}>{round === total-1 ? "See score" : "Next round"} →</button></>}</div>
       </>}
-      <footer>Dates and screenshots from Steam store listings. A new daily duel starts at midnight UTC.</footer>
-    </main></div>;
+    </main><ArcadeFooter /></div>;
 }

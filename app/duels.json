@@ -2,201 +2,241 @@
   {
     "id": 620,
     "title": "Portal 2",
-    "date": "2011-04-18"
+    "date": "2011-04-18",
+    "studio": "Valve"
   },
   {
     "id": 400,
     "title": "Portal",
-    "date": "2007-10-10"
+    "date": "2007-10-10",
+    "studio": "Valve"
   },
   {
     "id": 220,
     "title": "Half-Life 2",
-    "date": "2004-11-16"
+    "date": "2004-11-16",
+    "studio": "Valve"
   },
   {
     "id": 70,
     "title": "Half-Life",
-    "date": "1998-11-19"
+    "date": "1998-11-19",
+    "studio": "Valve"
   },
   {
     "id": 570,
     "title": "Dota 2",
-    "date": "2013-07-09"
+    "date": "2013-07-09",
+    "studio": "Valve"
   },
   {
     "id": 440,
     "title": "Team Fortress 2",
-    "date": "2007-10-10"
+    "date": "2007-10-10",
+    "studio": "Valve"
   },
   {
     "id": 550,
     "title": "Left 4 Dead 2",
-    "date": "2009-11-16"
+    "date": "2009-11-16",
+    "studio": "Valve"
   },
   {
     "id": 620980,
     "title": "Beat Saber",
-    "date": "2019-05-21"
+    "date": "2019-05-21",
+    "studio": "Beat Games"
   },
   {
     "id": 1778820,
     "title": "TEKKEN 8",
-    "date": "2024-01-25"
+    "date": "2024-01-25",
+    "studio": "Bandai Namco Studios Inc."
   },
   {
     "id": 292030,
     "title": "The Witcher 3: Wild Hunt — Remastered",
-    "date": "2015-05-18"
+    "date": "2015-05-18",
+    "studio": "CD PROJEKT RED"
   },
   {
     "id": 367520,
     "title": "Hollow Knight",
-    "date": "2017-02-24"
+    "date": "2017-02-24",
+    "studio": "Team Cherry"
   },
   {
     "id": 413150,
     "title": "Stardew Valley",
-    "date": "2016-02-26"
+    "date": "2016-02-26",
+    "studio": "ConcernedApe"
   },
   {
     "id": 1145360,
     "title": "Hades",
-    "date": "2020-09-17"
+    "date": "2020-09-17",
+    "studio": "Supergiant Games"
   },
   {
     "id": 1174180,
     "title": "Red Dead Redemption 2",
-    "date": "2019-12-05"
+    "date": "2019-12-05",
+    "studio": "Rockstar Games"
   },
   {
     "id": 1245620,
     "title": "ELDEN RING",
-    "date": "2022-02-24"
+    "date": "2022-02-24",
+    "studio": "FromSoftware, Inc."
   },
   {
     "id": 1091500,
     "title": "Cyberpunk 2077",
-    "date": "2020-12-09"
+    "date": "2020-12-09",
+    "studio": "CD PROJEKT RED"
   },
   {
     "id": 105600,
     "title": "Terraria",
-    "date": "2011-05-16"
+    "date": "2011-05-16",
+    "studio": "Re-Logic"
   },
   {
     "id": 252490,
     "title": "Rust",
-    "date": "2018-02-08"
+    "date": "2018-02-08",
+    "studio": "Facepunch Studios"
   },
   {
     "id": 271590,
     "title": "Grand Theft Auto V Legacy",
-    "date": "2015-04-13"
+    "date": "2015-04-13",
+    "studio": "Rockstar North"
   },
   {
     "id": 72850,
     "title": "The Elder Scrolls V: Skyrim",
-    "date": "2011-11-10"
+    "date": "2011-11-10",
+    "studio": "Bethesda Game Studios"
   },
   {
     "id": 268910,
     "title": "Cuphead",
-    "date": "2017-09-29"
+    "date": "2017-09-29",
+    "studio": "Studio MDHR Entertainment Inc."
   },
   {
     "id": 504230,
     "title": "Celeste",
-    "date": "2018-01-25"
+    "date": "2018-01-25",
+    "studio": "Maddy Makes Games Inc. / Extremely OK Games, Ltd."
   },
   {
     "id": 264710,
     "title": "Subnautica",
-    "date": "2018-01-23"
+    "date": "2018-01-23",
+    "studio": "Unknown Worlds Entertainment"
   },
   {
     "id": 1086940,
     "title": "Baldur's Gate 3",
-    "date": "2023-08-03"
+    "date": "2023-08-03",
+    "studio": "Larian Studios"
   },
   {
     "id": 945360,
     "title": "Among Us",
-    "date": "2018-11-16"
+    "date": "2018-11-16",
+    "studio": "Innersloth"
   },
   {
     "id": 1966720,
     "title": "Lethal Company",
-    "date": "2023-10-23"
+    "date": "2023-10-23",
+    "studio": "Zeekerss"
   },
   {
     "id": 782330,
     "title": "DOOM Eternal",
-    "date": "2020-03-19"
+    "date": "2020-03-19",
+    "studio": "id Software"
   },
   {
     "id": 632360,
     "title": "Risk of Rain 2",
-    "date": "2020-08-11"
+    "date": "2020-08-11",
+    "studio": "Hopoo Games"
   },
   {
     "id": 391540,
     "title": "Undertale",
-    "date": "2015-09-15"
+    "date": "2015-09-15",
+    "studio": "tobyfox"
   },
   {
     "id": 8870,
     "title": "BioShock Infinite",
-    "date": "2013-03-25"
+    "date": "2013-03-25",
+    "studio": "Irrational Games / Virtual Programming (Linux)"
   },
   {
     "id": 960090,
     "title": "Bloons TD 6",
-    "date": "2018-12-17"
+    "date": "2018-12-17",
+    "studio": "Ninja Kiwi"
   },
   {
     "id": 582010,
     "title": "Monster Hunter: World",
-    "date": "2018-08-08"
+    "date": "2018-08-08",
+    "studio": "CAPCOM Co., Ltd."
   },
   {
     "id": 814380,
     "title": "Sekiro™: Shadows Die Twice - GOTY Edition",
-    "date": "2019-03-21"
+    "date": "2019-03-21",
+    "studio": "FromSoftware, Inc."
   },
   {
     "id": 632470,
     "title": "Disco Elysium - The Final Cut",
-    "date": "2019-10-15"
+    "date": "2019-10-15",
+    "studio": "ZA/UM"
   },
   {
     "id": 548430,
     "title": "Deep Rock Galactic",
-    "date": "2020-05-13"
+    "date": "2020-05-13",
+    "studio": "Ghost Ship Games"
   },
   {
     "id": 578080,
     "title": "PUBG: BATTLEGROUNDS",
-    "date": "2017-12-21"
+    "date": "2017-12-21",
+    "studio": "PUBG Corporation"
   },
   {
     "id": 381210,
     "title": "Dead by Daylight",
-    "date": "2016-06-14"
+    "date": "2016-06-14",
+    "studio": "Behaviour Interactive Inc."
   },
   {
     "id": 1623730,
     "title": "Palworld",
-    "date": "2026-07-09"
+    "date": "2026-07-09",
+    "studio": "Pocketpair"
   },
   {
     "id": 1794680,
     "title": "Vampire Survivors",
-    "date": "2022-10-20"
+    "date": "2022-10-20",
+    "studio": "poncle"
   },
   {
     "id": 588650,
     "title": "Dead Cells",
-    "date": "2018-08-06"
+    "date": "2018-08-06",
+    "studio": "Motion Twin"
   }
 ]
