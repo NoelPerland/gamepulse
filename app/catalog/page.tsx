@@ -1,4 +1,5 @@
 import SiteHeader from "../site-header";
+import { loadFeaturedGames } from "../product-intro";
 import CatalogGrid, { type CatalogGame } from "./catalog-grid";
 import snapshot from "./freetogame-snapshot.json";
 
@@ -33,15 +34,27 @@ async function loadGames() {
 }
 
 export default async function CatalogPage() {
-  const { games, fallback } = await loadGames();
+  const [{ games, fallback }, featured] = await Promise.all([loadGames(), loadFeaturedGames()]);
+  const featuredTitles = new Set(featured.map(game => game.title.toLowerCase()));
+  const catalog = [
+    ...featured.map((game, index) => ({
+      id: -1 - index,
+      title: game.title,
+      genre: game.genre,
+      platform: game.platform,
+      thumbnail: `/featured/${game.art}.webp`,
+      profile: game.official,
+    })),
+    ...games.filter(game => !featuredTitles.has(game.title.toLowerCase())),
+  ];
   return (
     <>
     <SiteHeader />
     <main className="game-catalog">
-      <h1>Free-to-play game catalog</h1>
-      <p className="intro-description">Search PC and browser games by title, genre or platform. Listings come from <a href="https://www.freetogame.com/">FreeToGame</a>.</p>
+      <h1>Game catalog</h1>
+      <p className="intro-description">Search featured games and free-to-play listings by title, genre or platform. Additional listings come from <a href="https://www.freetogame.com/">FreeToGame</a>.</p>
       {fallback && <p className="catalog-notice">The live catalog is unavailable. Showing a saved selection.</p>}
-      <CatalogGrid games={games} />
+      <CatalogGrid games={catalog} />
     </main>
     </>
   );
