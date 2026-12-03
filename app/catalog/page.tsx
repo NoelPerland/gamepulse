@@ -1,5 +1,5 @@
 import SiteHeader from "../site-header";
-import { loadFeaturedGames } from "../product-intro";
+import { loadFeaturedGames } from "../featured-games";
 import CatalogGrid, { type CatalogGame } from "./catalog-grid";
 import snapshot from "./freetogame-snapshot.json";
 
@@ -53,10 +53,14 @@ export default async function CatalogPage() {
     <>
     <SiteHeader />
     <main className="game-catalog">
-      <h1>Game catalog</h1>
-      <p className="intro-description">Search featured games and free-to-play listings by title, genre or platform. Additional listings come from <a href="https://www.freetogame.com/">FreeToGame</a>.</p>
-      {fallback && <p className="catalog-notice">The live catalog is unavailable. Showing a saved selection.</p>}
-      <CatalogGrid games={catalog} />
+      <section className="arcade-hero">
+        <div><h1>Find your next game.</h1>
+        <p>Pick a genre or search for a title. Open any game to see where to play.</p>
+        <a className="arcade-action" href="#games">Browse games ↓</a></div>
+        <a className="hero-credit" href={featured[1].official}>Tekken 8 ↗</a>
+      </section>
+      <section id="games" aria-label="Game finder"><CatalogGrid games={catalog} /></section>
+      <footer className="finder-footer"><span>{fallback ? "Saved free-to-play listings from " : "Free-to-play listings from "}<a href="https://www.freetogame.com/">FreeToGame</a></span><a href="/demo">Developer demo</a></footer>
     </main>
     </>
   );

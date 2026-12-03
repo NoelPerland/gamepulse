@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import "./style.css";
 export const metadata = {
-  title: "GamePulse · Flight telemetry",
-  description: "Player analytics and LiveOps console.",
+  title: "GamePulse · Find your next game",
+  description: "Search games by title, genre or platform and find out where to play.",
 };
 const themeScript = `(() => {
   let saved;

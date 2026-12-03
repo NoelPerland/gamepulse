@@ -66,7 +66,7 @@ try {
   });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(base);
+  await page.goto(new URL("/demo", base).href);
   await page.getByText("Live stream", { exact: true }).waitFor();
   await page.getByRole("heading", { name: "Activity over time" }).waitFor();
   const chartData = await (await fetch(base + "/api/summary?days=7")).json();

@@ -1,11 +1,2 @@
-import ProductIntro from "./product-intro";
-import SiteHeader from "./site-header";
-import Dashboard from "./dashboard";
-
-export default function Home() {
-  return <>
-    <SiteHeader />
-    <ProductIntro />
-    <Dashboard />
-  </>;
-}
+export { default } from "./catalog/page";
+export const revalidate = 3600;
