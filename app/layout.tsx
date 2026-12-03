@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import "./style.css";
 export const metadata = {
-  title: "GamePulse · Find your next game",
-  description: "Search games by title, genre or platform and find out where to play.",
+  title: "GamePulse · Daily Game Duel",
+  description: "Which game came first? Play five daily matchups and share your score.",
 };
 const themeScript = `(() => {
   let saved;
@@ -20,3 +20,4 @@ export default function Layout({ children }: { children: ReactNode }) {
     </html>
   );
 }
+
