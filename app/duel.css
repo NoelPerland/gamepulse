@@ -36,3 +36,15 @@
 @media (max-width: 650px) {
   .archive-list li > div { grid-template-columns: 1fr; }
 }
+
+.arcade-record { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 24px 0 8px; }
+.arcade-record div { min-width: 0; padding: 14px; background: var(--surface); border-radius: 8px; }
+.arcade-record dt { color: var(--muted); font-weight: 600; }
+.arcade-record dd { margin: 6px 0 0; color: var(--hot); font-size: clamp(20px, 4vw, 34px); font-weight: 800; }
+.record-notice { color: var(--muted); }
+.quiz-record-link { display: inline-block; padding-block: 8px; color: var(--hot); font-weight: 700; }
+@media (max-width: 440px) {
+  .arcade-record div { padding: 9px; }
+}
+
+.practice-switch { margin-top: 12px; min-height: 42px; background: transparent; border-color: var(--line); font-weight: 700; }

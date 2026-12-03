@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import games from "./duels.json";
 import { ArcadeHeader, ArcadeFooter } from "./arcade-shell";
 import { quizzes, type Mode } from "./quizzes";
@@ -51,6 +51,11 @@ export default function Duel({day, today, mode = "duel"}: {day:string; today:str
   const [round, setRound] = useState(0);
   const [ready, setReady] = useState(false);
   const [share, setShare] = useState("");
+  const savedQuiz = useRef({ choices: [] as number[], round: 0 });
+  const firstOption = useRef<HTMLButtonElement>(null);
+  const nextButton = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const keyboardTarget = useRef<"option" | "next" | "heading" | null>(null);
   const key = puzzleKey(mode, day);
   const archived = day !== today;
   useEffect(() => {
@@ -67,8 +72,34 @@ export default function Duel({day, today, mode = "duel"}: {day:string; today:str
   const score = choices.filter((choice, i) => choice === correct(i)).length;
   const done = round === total;
   const answered = choices[round] !== undefined;
-  function choose(side: number) {
+  useEffect(() => {
+    if (keyboardTarget.current === "option") firstOption.current?.focus();
+    if (keyboardTarget.current === "next") nextButton.current?.focus();
+    if (keyboardTarget.current === "heading") heading.current?.focus();
+    keyboardTarget.current = null;
+  }, [round, answered, practice]);
+
+  function startPractice() {
+    savedQuiz.current = { choices, round };
+    keyboardTarget.current = "option";
+    setPractice(Math.floor(Math.random() * 4294967296));
+    setChoices([]);
+    setRound(0);
+    setShare("");
+  }
+
+  function backToDaily() {
+    const saved = savedQuiz.current;
+    keyboardTarget.current = saved.round === total || saved.choices[saved.round] !== undefined ? "heading" : "option";
+    setPractice(null);
+    setChoices(saved.choices);
+    setRound(saved.round);
+    setShare("");
+  }
+
+  function choose(side: number, keyboard: boolean) {
     if (!ready || answered) return;
+    if (keyboard) keyboardTarget.current = "next";
     const updated = [...choices, side];
     setChoices(updated);
     if (practice === null) try {localStorage.setItem(key, JSON.stringify(updated));} catch {}
@@ -79,21 +110,24 @@ export default function Duel({day, today, mode = "duel"}: {day:string; today:str
   }
   return <div className="duel-shell"><ArcadeHeader mode={mode} />
     <main className="duel-main">
-      <div className="duel-meta"><strong>{practice !== null ? "Practice duel" : archived ? "Archive duel" : "Daily duel"}</strong><span>{dateFormat.format(new Date(day))}</span></div>
-      <h1>{done ? "Final score." : quiz.title}</h1>
+      <div className="duel-meta"><strong>{practice !== null ? "Practice duel" : archived ? "Archive duel" : "Daily duel"}</strong><span>{dateFormat.format(new Date(day))}</span>{archived && <a href={quiz.path}>Play today</a>}</div>
+      <h1 ref={heading} tabIndex={-1}>{done ? "Final score." : quiz.title}</h1>
       <p className="duel-intro">{done ? "Here’s how your picks played out." : quiz.intro}</p>
+      {!done && <button className="practice-switch" onClick={practice === null ? startPractice : backToDaily}>{practice === null ? "Play practice" : "Return to saved quiz"}</button>}
       {done ? <section className="result-panel">
         <h2>{score} <small>/ {total}</small></h2>
         <ul>{pairs.map((pair,i) => <li key={i}><strong>{choices[i] === correct(i) ? "✓" : "×"} {pair.labels[correct(i)]}</strong><span>{mode === "duel" ? dateFormat.format(new Date(pair.games[correct(i)].date)) : pair.games[0].title}</span></li>)}</ul>
-        <button onClick={shareScore}>Share score</button> <button onClick={() => {setPractice(Math.floor(Math.random()*4294967296));setChoices([]);setRound(0);setShare("");}}>Play a practice duel</button>
-        <p role="status">{share}</p></section> : <>
+        <button onClick={shareScore}>Share score</button> <button onClick={startPractice}>Play a practice duel</button>
+        {practice !== null && <button onClick={backToDaily}>Return to saved quiz</button>}
+        <p role="status">{share}</p>
+        <a className="quiz-record-link" href="/archive">See your play record →</a></section> : <>
         <div className="round-bar"><span>Round {round+1} of {total}</span><div aria-hidden="true">{pairs.map((_,i) => <i key={i} className={i === round ? "current" : i < round ? "played" : ""}/>)}</div></div>
         {mode !== "duel" && <div className="clue-image"><img src={"/duels/"+pairs[round].games[0].id+".webp"} alt={mode === "frame" ? "Mystery game screenshot" : ""} />{mode === "studio" && <strong>{pairs[round].games[0].title}</strong>}</div>}
         <div className={mode === "duel" ? "matchup" : "quiz-options"}>{pairs[round].labels.map((label,side) => {
           const right = side === correct(round);
           const picked = side === choices[round];
           const state = answered ? right ? "winner" : picked ? "miss" : "" : "";
-          return <button key={label} disabled={!ready || answered} onClick={() => choose(side)} className={(mode === "duel" ? "duel-card " : "option-card ") + state}>
+          return <button key={label} ref={side === 0 ? firstOption : undefined} disabled={!ready || answered} onClick={event => choose(side, event.detail === 0)} className={(mode === "duel" ? "duel-card " : "option-card ") + state}>
             {mode === "duel" && <img src={"/duels/"+pairs[round].games[side].id+".webp"} alt="" />}
             <span className="card-caption"><strong>{label}</strong>
               {mode === "duel" && <span>{answered ? dateFormat.format(new Date(pairs[round].games[side].date)) : "Pick this game ↗"}</span>}
@@ -101,7 +135,10 @@ export default function Duel({day, today, mode = "duel"}: {day:string; today:str
             </span>
           </button>;
         })}{mode === "duel" && <b className="versus" aria-hidden="true">VS</b>}</div>
-        <div className="reveal" aria-live="polite">{answered && <><strong>{choices[round] === correct(round) ? "Correct!" : "Incorrect."} {pairs[round].labels[correct(round)]}{mode === "duel" ? " came first." : mode === "studio" ? " developed this game." : " is the pictured game."}</strong><button onClick={() => setRound(round+1)}>{round === total-1 ? "See score" : "Next round"} →</button></>}</div>
+        <div className="reveal" aria-live="polite">{answered && <><strong>{choices[round] === correct(round) ? "Correct!" : "Incorrect."} {pairs[round].labels[correct(round)]}{mode === "duel" ? " came first." : mode === "studio" ? " developed this game." : " is the pictured game."}</strong><button ref={nextButton} onClick={event => {
+          if (event.detail === 0) keyboardTarget.current = round === total - 1 ? "heading" : "option";
+          setRound(round + 1);
+        }}>{round === total-1 ? "See score" : "Next round"} →</button></>}</div>
       </>}
     </main><ArcadeFooter /></div>;
 }
