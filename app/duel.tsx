@@ -6,7 +6,7 @@ import { ArcadeHeader, ArcadeFooter } from "./arcade-shell";
 import { quizzes, type Mode } from "./quizzes";
 import "./duel.css";
 
-const total = 5;
+import { puzzleKey, readChoices, roundCount as total } from "./puzzle-day";
 const dateFormat = new Intl.DateTimeFormat("en-US", {month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
 
 function draw(seed: number) {
@@ -44,19 +44,19 @@ function drawQuiz(seed: number, mode: Mode) {
   });
 }
 
-export default function Duel({day, mode = "duel"}: {day:string; mode?: Mode}) {
+export default function Duel({day, today, mode = "duel"}: {day:string; today:string; mode?: Mode}) {
   const quiz = quizzes[mode];
   const [practice, setPractice] = useState<number | null>(null);
   const [choices, setChoices] = useState<number[]>([]);
   const [round, setRound] = useState(0);
   const [ready, setReady] = useState(false);
   const [share, setShare] = useState("");
-  const key = "gamepulse-" + mode + "-v1-" + day;
+  const key = puzzleKey(mode, day);
+  const archived = day !== today;
   useEffect(() => {
     let saved: number[] = [];
     try {
-      const value = JSON.parse(localStorage.getItem(key) || "[]");
-      if (Array.isArray(value) && value.length <= total && value.every(n => Number.isInteger(n) && n >= 0 && n < (mode === "duel" ? 2 : 3))) saved = value;
+      saved = readChoices(localStorage.getItem(key), mode);
     } catch {}
     setChoices(saved);
     setRound(saved.length);
@@ -74,12 +74,12 @@ export default function Duel({day, mode = "duel"}: {day:string; mode?: Mode}) {
     if (practice === null) try {localStorage.setItem(key, JSON.stringify(updated));} catch {}
   }
   async function shareScore() {
-    const text = "GamePulse · " + quiz.title + " · " + (practice === null ? day : "Practice") + "\n" + choices.map((c,i) => c === correct(i) ? "🟩" : "🟥").join("") + " " + score + "/" + total + "\nhttps://gamepulse-noel.vercel.app" + quiz.path;
+    const text = "GamePulse · " + quiz.title + " · " + (practice === null ? day : "Practice") + "\n" + choices.map((c,i) => c === correct(i) ? "🟩" : "🟥").join("") + " " + score + "/" + total + "\nhttps://gamepulse-noel.vercel.app" + quiz.path + (practice === null && archived ? "?day=" + day : "");
     try { await navigator.clipboard.writeText(text); setShare("Score copied"); } catch {setShare(text);}
   }
   return <div className="duel-shell"><ArcadeHeader mode={mode} />
     <main className="duel-main">
-      <div className="duel-meta"><strong>{practice === null ? "Daily duel" : "Practice duel"}</strong><span>{dateFormat.format(new Date(day))}</span></div>
+      <div className="duel-meta"><strong>{practice !== null ? "Practice duel" : archived ? "Archive duel" : "Daily duel"}</strong><span>{dateFormat.format(new Date(day))}</span></div>
       <h1>{done ? "Final score." : quiz.title}</h1>
       <p className="duel-intro">{done ? "Here’s how your picks played out." : quiz.intro}</p>
       {done ? <section className="result-panel">

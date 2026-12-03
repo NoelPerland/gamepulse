@@ -25,3 +25,14 @@
 .duel-shell .winner,.duel-shell .miss{outline:4px solid var(--mark);outline-offset:-4px}.winner{--mark:#32d584;--badge:#006638}.miss{--mark:#ff626c;--badge:#a51c36}.verdict{justify-self:start;background:var(--badge);color:white;padding:5px 9px;border-radius:5px;font-size:15px}.duel-card .verdict{position:absolute;top:15px;left:15px}
 @media(max-width:720px){.duel-nav nav{order:3;flex:1 0 100%;gap:3px}.duel-nav nav a{padding:9px 7px;font-size:14px}.duel-nav{gap:5px}.arcade-footer a{margin-left:0}.quiz-options{grid-template-columns:1fr}.option-card{min-height:48px}}
 .duel-nav{height:auto;min-height:64px}
+
+.archive-list { padding: 0; list-style: none; margin: 28px 0; }
+.archive-list li { padding: 20px 0; border-top: 1px solid var(--line); }
+.archive-list h2 { font-size: 19px; margin: 0 0 12px; }
+.archive-list li > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.archive-list a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; background: var(--surface); border-radius: 8px; text-decoration: none; }
+.archive-list a:hover strong { text-decoration: underline; }
+.archive-list a > span { color: var(--hot); font-weight: bold; }
+@media (max-width: 650px) {
+  .archive-list li > div { grid-template-columns: 1fr; }
+}
