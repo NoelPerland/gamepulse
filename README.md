@@ -52,3 +52,7 @@ After building, run `npm run test:browser`. Set `CHROME_PATH` to an installed Ch
 The Vercel build serves a read-only demo from Next.js route handlers. It reuses the existing synthetic flight sessions in an in-memory PostgreSQL-compatible store, so visitors can inspect metrics, chart dates and filtered events without an account. The preview labels its data as synthetic and hides ingestion and remote configuration. Vercel provides `NEXT_PUBLIC_VERCEL_ENV` at build time; a normal local build continues to use the full Node server.
 
 The hosted preview does not persist visitor changes, accept event writes or open the WebSocket stream. For a live multi-user installation, provision a persistent Node host, PostgreSQL backups, TLS, rate limits and operational monitoring. Per-game tenant isolation, account identity, key rotation UI and a durable client event queue are outside this slice. The local Node build retains authenticated ingestion, WebSocket updates and versioned remote configuration.
+
+## Game data and art
+
+Featured game descriptions are loaded from the English Wikipedia API, with links to the source articles and official game sites. The searchable free-to-play catalog uses FreeToGame. Featured promotional imagery is from Riot Games Data Dragon, Bandai Namco, the Rockstar Steam listing, and Blizzard. The flight telemetry demo is synthetic and independent of those publishers and games.

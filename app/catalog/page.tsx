@@ -1,4 +1,4 @@
-import Link from "next/link";
+import SiteHeader from "../site-header";
 import CatalogGrid, { type CatalogGame } from "./catalog-grid";
 import snapshot from "./freetogame-snapshot.json";
 
@@ -35,15 +35,14 @@ async function loadGames() {
 export default async function CatalogPage() {
   const { games, fallback } = await loadGames();
   return (
+    <>
+    <SiteHeader />
     <main className="game-catalog">
-      <nav className="intro-head" aria-label="GamePulse">
-        <Link className="intro-brand" href="/">GamePulse</Link>
-        <Link className="intro-action" href="/#workspace">Open telemetry</Link>
-      </nav>
       <h1>Free-to-play game catalog</h1>
       <p className="intro-description">Search PC and browser games by title, genre or platform. Listings come from <a href="https://www.freetogame.com/">FreeToGame</a>.</p>
       {fallback && <p className="catalog-notice">The live catalog is unavailable. Showing a saved selection.</p>}
       <CatalogGrid games={games} />
     </main>
+    </>
   );
 }

@@ -1,40 +1,56 @@
 import Link from "next/link";
 
-const games = [
-  { title: "Sunset Shell Run", slug: "sunset-shell-run", genre: "Platform adventure" },
-  { title: "Hearthline 3D", slug: "hearthline-3d", genre: "Frontier strategy" },
-  { title: "Neon Invader", slug: "neon-invader", genre: "Arcade shooter" },
+const titles = [
+  { title: "League of Legends", page: "League_of_Legends", genre: "Team strategy", official: "https://www.leagueoflegends.com/en-us/", art: "league" },
+  { title: "Tekken 8", page: "Tekken_8", genre: "Fighting", official: "https://en.bandainamcoent.eu/tekken/tekken-8", art: "tekken" },
+  { title: "Grand Theft Auto V", page: "Grand_Theft_Auto_V", genre: "Open-world action", official: "https://www.rockstargames.com/gta-v", art: "gta" },
+  { title: "World of Warcraft", page: "World_of_Warcraft", genre: "Online role-playing", official: "https://worldofwarcraft.blizzard.com/en-us/", art: "wow" },
 ];
 
-export default function ProductIntro() {
+export default async function ProductIntro() {
+  const games = await Promise.all(titles.map(async game => {
+    const article = `https://en.wikipedia.org/wiki/${game.page}`;
+    try {
+      const response = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${game.page}`, {
+        headers: { "User-Agent": "GamePulse/1.0 (https://gamepulse-noel.vercel.app/)" },
+        next: { revalidate: 86400 },
+        signal: AbortSignal.timeout(4500),
+      });
+      if (response.ok) {
+        const { description } = await response.json();
+        if (typeof description === "string" && description.length <= 120) {
+          return { ...game, article, description };
+        }
+      }
+    } catch { /* The official game link remains available when the metadata feed is unavailable. */ }
+    return { ...game, article, description: "" };
+  }));
+
   return (
     <section className="product-intro" aria-labelledby="product-title">
-      <nav className="intro-head" aria-label="GamePulse">
-        <a className="intro-brand" href="/">GamePulse</a>
+      <div className="intro-lead">
+        <h1 id="product-title">Games and player analytics.</h1>
+        <p>Look up games you know, or explore how player sessions and level clears appear in a telemetry dashboard.</p>
         <div className="intro-links">
-          <Link href="/catalog">Game catalog</Link>
-          <a className="intro-action" href="#workspace">Open telemetry</a>
+          <Link className="intro-action" href="/catalog">Browse game catalog</Link>
+          <a className="secondary-action" href="#workspace">Open telemetry demo</a>
         </div>
-      </nav>
-      <h1 id="product-title">Understand how players play.</h1>
-      <p className="intro-description">Track sessions, level clears, and where players get stuck.</p>
-      <h2 className="intro-games-title">Games by Noel Perland</h2>
-      <div className="game-reel">
-        {games.map(({ title, genre, slug }) => (
-          <a className="game-preview" key={slug} href={`https://noelperland.github.io/${slug}/`}>
-            <img src={`/games/${slug}.webp`} width="960" height="600" alt="" />
-            <span className="game-caption">
-              <strong>{title}</strong>
-              <span>{genre}</span>
-            </span>
-            <span className="game-play" aria-hidden="true">↗</span>
-          </a>
-        ))}
       </div>
-      <p className="intro-note">
-The telemetry console shows synthetic flight sessions.
-        {process.env.NEXT_PUBLIC_VERCEL_ENV ? " The hosted console is read-only." : " Live ingestion and configuration need developer keys."}
-      </p>
+      <div id="featured">
+        <h2 className="intro-games-title">Featured games</h2>
+        <div className="game-reel">
+          {games.map(({ title, genre, official, art, article, description }) => (
+            <article className="game-preview" key={title}>
+              <img className="game-art" src={`/featured/${art}.webp`} width="624" height="350" alt="" />
+              <h3>{title}</h3>
+              <p>{genre}</p>
+              {description && <a className="game-description" href={article}>{description}</a>}
+              <a className="game-site" href={official} aria-label={`Official site for ${title}`}>Official site <span aria-hidden="true">↗</span></a>
+            </article>
+          ))}
+        </div>
+        <p className="intro-note">Game details from <a href="https://en.wikipedia.org/">Wikipedia</a>. The telemetry demo uses fictional flight sessions and is independent of these games.</p>
+      </div>
     </section>
   );
 }
