@@ -9,6 +9,7 @@ export type CatalogGame = {
   genre: string;
   platform: string;
   profile: string;
+  aliases?: string;
 };
 
 const pageSize = 12;
@@ -18,7 +19,7 @@ export default function CatalogGrid({ games }: { games: CatalogGame[] }) {
   const [limit, setLimit] = useState(pageSize);
   const words = query.toLowerCase().trim().split(/\s+/);
   const matches = games.filter(game => {
-    const searchable = `${game.title} ${game.genre} ${game.platform}`.toLowerCase();
+    const searchable = `${game.title} ${game.genre} ${game.platform} ${game.aliases ?? ""}`.toLowerCase();
     return words.every(word => searchable.includes(word));
   });
 

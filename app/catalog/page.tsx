@@ -36,9 +36,11 @@ async function loadGames() {
 export default async function CatalogPage() {
   const [{ games, fallback }, featured] = await Promise.all([loadGames(), loadFeaturedGames()]);
   const featuredTitles = new Set(featured.map(game => game.title.toLowerCase()));
+  const aliases = ["lol", "tekken", "gta", "wow"];
   const catalog = [
     ...featured.map((game, index) => ({
       id: -1 - index,
+      aliases: aliases[index],
       title: game.title,
       genre: game.genre,
       platform: game.platform,
